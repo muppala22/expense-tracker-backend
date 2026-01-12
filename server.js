@@ -1,22 +1,29 @@
 ﻿const jsonServer = require('json-server');
-const cors = require('cors');
 const server = jsonServer.create();
 const router = jsonServer.router('db.json');
-const middlewares = jsonServer.defaults();
+const middlewares = jsonServer.defaults({
+  noCors: false
+});
 
-// Enable CORS for all origins
-server.use(cors({
-  origin: '*',
-  credentials: true
-}));
+// Simple CORS middleware that allows everything
+server.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', '*');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
 
-// Use default middlewares
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(200);
+  } else {
+    next();
+  }
+});
+
 server.use(middlewares);
 server.use(jsonServer.bodyParser);
 server.use(router);
 
-// Start server
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log("JSON Server is running on port" );
+  console.log(`JSON Server running on port ${PORT}`);
 });
